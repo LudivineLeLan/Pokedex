@@ -1,0 +1,2 @@
+# Etape 1
+Pour un projet plus lisible, je commmence par réorganiser mes dossiers et fichiers, en créant un dossier spéficique pour les tests et des sous-dossiers pour chaque type de tests, et en déplaçant les tests pré-existants au bon endroit. 
