@@ -49,6 +49,19 @@ Je mocke `requests.get` comme pour les tests d'intégration : le serveur de test
 
 Après chaque clic sur "Attaquer", la page se recharge. J'utilise une attente explicite (`WebDriverWait` avec `staleness_of`) pour ne relire la page qu'une fois rechargée, ce qui évite les tests instables. La boucle d'attaques est limitée à 30 passages, pour qu'un bug qui bloque le combat fasse échouer le test au lieu de le bloquer indéfiniment.
 
+
+# Étape 3 : Choix du pipeline CI
+
+J'ai choisi de conserver les étapes séparées (vérification Django, tests unitaires, tests d'intégration et tests UI) plutôt que de lancer une seule commande globale. En cas d'échec, les journaux indiquent directement quelle catégorie pose problème. Les tests UI sont lancés en dernier, car ils démarrent un serveur et un vrai navigateur, et sont plus lents que les autres.
+
+Les deux pipelines utilisent `uv` et `uv.lock` afin de reprendre les dépendances déjà déclarées par le projet. L'option `--locked` évite qu'un build modifie le verrou ou utilise une résolution différente : si `pyproject.toml` et `uv.lock` ne sont plus cohérents, la CI échoue et signale qu'il faut mettre à jour le verrou dans le dépôt. J'installe tous les groupes de dépendances, y compris `dev`, parce que Selenium y est déclaré.
+
+J'utilise la version Python de `.python-version` pour éviter que la CI teste une version différente de celle choisie pour le projet. Je vérifie d'abord la configuration avec `manage.py check`, puis j'exécute les tests depuis le dossier `Pokedex/`, là où se trouve `manage.py`.
+
+Chrome doit être installé séparément dans chaque environnement CI, car les tests Selenium ont besoin d'un navigateur réel même s'il est lancé sans fenêtre. Dans Docker, Chrome ne peut pas créer ses espaces de noms Linux ; l'option `--no-sandbox` est donc nécessaire dans cet environnement. Je limite son utilisation au navigateur de test dans le conteneur Jenkins. `--disable-dev-shm-usage` évite aussi les problèmes liés à la mémoire partagée limitée du conteneur.
+
+Le `Jenkinsfile` reprend les mêmes commandes que le workflow GitHub Actions, mais Jenkins ne lit pas le fichier `.github/workflows/ci.yml`. Le `Dockerfile.jenkins` ajoute `uv` et Chrome à l'image Jenkins officielle, qui ne fournit pas ces outils. Pour Jenkins, les déclencheurs sont donc configurés dans le job ; les pull requests nécessitent un job Multibranch dédié.
+
 ## Lancer les tests
 Depuis le dossier `Pokedex/` :
 

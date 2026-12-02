@@ -4,6 +4,7 @@ from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
+from selenium.common.exceptions import StaleElementReferenceException
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import Select, WebDriverWait
 
@@ -13,6 +14,8 @@ from dex.models import PokemonSpecies, Team, TeamMember
 def make_driver():
     options = webdriver.ChromeOptions()
     options.add_argument("--headless=new")
+    options.add_argument("--no-sandbox")
+    options.add_argument("--disable-dev-shm-usage")
     options.add_argument("--window-size=1280,900")
     options.page_load_strategy = "eager"
     return webdriver.Chrome(options=options)
@@ -91,9 +94,29 @@ class BattleJourneyTests(BrowserTestCase):
             buttons = self.browser.find_elements(By.CSS_SELECTOR, ".battle-attack")
             if not buttons:
                 return
+            previous_hp = [
+                element.text
+                for element in self.browser.find_elements(
+                    By.CSS_SELECTOR, ".fighter-box__hp"
+                )
+            ]
             buttons[0].click()
-            WebDriverWait(self.browser, 10).until(EC.staleness_of(buttons[0]))
+            WebDriverWait(self.browser, 10).until(
+                lambda browser: self.battle_hp_changed(browser, previous_hp)
+            )
         self.fail("Le combat ne se termine pas")
+
+    def battle_hp_changed(self, browser, previous_hp):
+        try:
+            current_hp = [
+                element.text
+                for element in browser.find_elements(
+                    By.CSS_SELECTOR, ".fighter-box__hp"
+                )
+            ]
+        except StaleElementReferenceException:
+            return False
+        return len(current_hp) == 2 and current_hp != previous_hp
 
     def test_player_can_start_a_battle_against_the_ai_and_win(self):
         self.browser.get(f"{self.live_server_url}/dex/battles/")
