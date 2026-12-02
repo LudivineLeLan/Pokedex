@@ -68,7 +68,7 @@ Pour automatiser le lancement du pipeline, j'ai également préparé un webhook 
 
 Cependant, Jenkins tourne dans un conteneur Docker sur ma machine locale. GitHub ne peut pas accéder à cette adresse, car `localhost` désigne la machine qui effectue la requête, et non mon ordinateur. Le webhook ne peut donc pas déclencher le pipeline automatiquement dans cette configuration.
 
-Il faudrait exposer Jenkins sur Internet avec un outil comme ngrok pour permettre à GitHub de lui envoyer ses notifications. Je n'ai donc pas réalisé cette étape.
+Il faudrait exposer Jenkins sur Internet avec un outil comme ngrok pour permettre à GitHub de lui envoyer ses notifications. Je n'ai pas réalisé cette étape, conformément au périmètre de l'exercice.
 
 ## Lancer les tests
 Depuis le dossier `Pokedex/` :

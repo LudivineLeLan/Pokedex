@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v6
+
+      - name: Installer Python
+        uses: actions/setup-python@v6
+        with:
+          python-version-file: .python-version
+
+      - name: Installer uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Installer Chrome
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Installer les dependances
+        run: uv sync --locked --all-groups
+
+      - name: Verifier la configuration Django
+        working-directory: Pokedex
+        run: uv run --locked python manage.py check
+
+      - name: Tests unitaires
+        working-directory: Pokedex
+        run: uv run --locked python manage.py test dex.tests.unit
+
+      - name: Tests d'integration
+        working-directory: Pokedex
+        run: uv run --locked python manage.py test dex.tests.integration
+
+      - name: Tests UI (Selenium)
+        working-directory: Pokedex
+        run: uv run --locked python manage.py test dex.tests.ui
