@@ -47,7 +47,7 @@ J'utilise `StaticLiveServerTestCase`, qui lance un vrai serveur et sert aussi le
 
 Je mocke `requests.get` comme pour les tests d'intégration : le serveur de test tourne dans le même processus que le test, donc le mock s'applique aussi aux requêtes du navigateur. Je fixe aussi le hasard du combat, pour que le vainqueur soit toujours le même.
 
-Après chaque clic sur "Attaquer", la page se recharge. J'utilise une attente explicite (`WebDriverWait` avec `staleness_of`) pour ne relire la page qu'une fois rechargée, ce qui évite les tests instables. La boucle d'attaques est limitée à 30 passages, pour qu'un bug qui bloque le combat fasse échouer le test au lieu de le bloquer indéfiniment.
+Après chaque clic sur "Attaquer", la page se recharge. J'utilise deux attentes explicites pour gérer ce rechargement : `staleness_of` vérifie que l'ancien élément HTML n'est plus présent dans le document, puis `WebDriverWait` attend que les nouveaux éléments affichent des PV différents. Cela évite de lire des éléments qui appartiennent à l'ancienne page et limite les erreurs liées au timing du navigateur. La boucle d'attaques est limitée à 30 passages, pour qu'un bug qui bloque le combat fasse échouer le test au lieu de le bloquer indéfiniment.
 
 
 # Étape 3 : Choix du pipeline CI
